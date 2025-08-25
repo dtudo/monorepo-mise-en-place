@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+
+# shellcheck disable=SC1091 # source not resolved
+
+set -euo pipefail
+
+VERSION=1.0.0
+
+source "../lib/common.sh"
+
+usage() {
+	cat <<EOF
+dot $VERSION - dotfiles CLI
+
+Usage:  dot <command> [options]
+
+Commands:
+  install                    install dotfiles
+  uninstall [-y] [--delete-backups]
+                             uninstall; optional backup wipe
+  updatesys [--full]         system update (quick or full)
+  pull                       sync dotfiles repo
+  help                       show this help
+EOF
+}
+
+# No args, run help
+[[ $# -eq 0 ]] && usage && exit 64
+
+# Global help and version
+case $1 in
+-h | --help | help)
+	usage
+	exit 0
+	;;
+-v | --version)
+	echo "$VERSION"
+	exit 0
+	;;
+esac
+
+# Execute subcommand
+cmd=$1
+shift
+
+subcmd_path="commands/$cmd"
+
+if [[ -e $subcmd_path ]]; then
+	exec bash "$subcmd_path" "$@"
+else
+	error "unknown command: $cmd"
+fi

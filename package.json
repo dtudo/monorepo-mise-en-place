@@ -1,0 +1,22 @@
+{
+  "name": "monorepo-mise-en-place",
+  "private": true,
+  "workspaces": [
+    "packages/lambda",
+    "packages/infra",
+    "packages/cli",
+    "packages/scripts"
+  ],
+  "scripts": {
+    "clean": "npm run clean --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "format": "npm run format --workspaces --if-present",
+    "format:check": "npm run format:check --workspaces --if-present",
+    "verify": "run-s clean typecheck build lint format:check"
+  },
+  "devDependencies": {
+    "npm-run-all2": "^8.0.4"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@monorepo-mise-en-place/infra",
+  "private": true,
+  "scripts": {
+    "clean": "rm -rf cdk.out",
+    "typecheck": "tsc --noEmit",
+    "build": "cdk synth"
+  },
+  "devDependencies": {
+    "@types/node": "^24.2.0",
+    "aws-cdk": "^2.1023.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.2"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.208.0",
+    "cdk-monitoring-constructs": "^9.13.0",
+    "constructs": "^10.4.2"
+  }
+}

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+
+# shellcheck disable=SC1091 # source not resolved
+
+set -euo pipefail
+
+source "../../lib/common.sh"
+
+[[ $# -gt 0 ]] && error "pull takes no options."
+
+# Pull
+git -C "../../../.." pull

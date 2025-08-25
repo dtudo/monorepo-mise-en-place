@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+
+# shellcheck disable=SC1091 # source not resolved
+
+set -euo pipefail
+
+source "../lib/common.sh"
+
+usage() {
+	cat <<EOF
+Usage: dot updatesys [--full]
+
+  --full     execute full system update
+EOF
+}
+
+FULL=0
+
+# Options parser
+while [[ $# -gt 0 ]]; do
+	case $1 in
+	--full) FULL=1 ;;
+	-h | --help)
+		usage
+		exit 0
+		;;
+	*) error "unknown option for updatesys: $1" ;;
+	esac
+	shift
+done
+
+# APT update
+if [[ $FULL -eq 1 ]]; then
+	sudo apt update
+	sudo apt full-upgrade -y
+	sudo apt autoremove --purge -y
+	sudo apt clean
+else
+	sudo apt update
+	sudo apt upgrade -y
+	sudo apt autoremove -y
+	sudo apt autoclean -y
+fi
+
+# Antidote update
+zsh -i -c "antidote update"
+
+# Volta update
+log "Updating Volta..."
+
+if ! command -v volta >/dev/null 2>&1; then
+	log "> Volta not found - installing latest..."
+	curl -fsSL https://get.volta.sh | bash
+	exit 0
+fi
+
+current_version="$(volta --version | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+')"
+log "> Current Volta version: $current_version"
+
+latest_version="$(curl -s https://api.github.com/repos/volta-cli/volta/releases/latest |
+	grep '\"tag_name\":' | cut -d '"' -f4)"
+
+latest_version="${latest_version#v}"
+
+if [[ -z "$latest_version" ]]; then
+	error "> Failed to fetch latest Volta version from GitHub"
+fi
+
+log "> Latest Volta version: $latest_version"
+
+if [[ "$current_version" == "$latest_version" ]]; then
+	log "> Volta is already up to date"
+else
+	log "> Installing Volta $latest_version..."
+	curl -fsSL https://get.volta.sh | bash
+	hash -r
+	log "> Updated to Volta $(volta --version | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+')"
+fi
+
+# AWS CLI update
+log "Updating AWS CLI..."
+
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+unzip awscliv2.zip
+sudo ./aws/install --update
+rm -rf awscliv2.zip aws/
+
+aws --version
+log "> AWS CLI update complete"

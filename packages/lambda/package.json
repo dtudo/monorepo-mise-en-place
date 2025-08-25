@@ -1,0 +1,16 @@
+{
+  "name": "@monorepo-mise-en-place/lambda",
+  "private": true,
+  "main": "build/index.js",
+  "scripts": {
+    "clean": "rm -rf build",
+    "typecheck": "tsc --noEmit",
+    "build": "esbuild src/index.ts --bundle --sourcemap=inline --platform=node --target=node22 --outfile=build/index.js"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.152",
+    "@types/node": "^24.2.0",
+    "esbuild": "^0.25.8",
+    "ts-jest": "^29.4.1"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "@monorepo-mise-en-place/cli",
+  "private": true,
+  "scripts": {
+    "lint": "./scripts/lint-sh.sh",
+    "format": "shfmt -w .",
+    "format:check": "shfmt -d ."
+  }
+}
